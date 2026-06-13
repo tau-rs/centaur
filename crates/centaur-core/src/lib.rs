@@ -11,3 +11,7 @@ pub use error::{PipelineError, RunReport};
 pub mod ports;
 
 pub use ports::{LlmRunner, RowSink, RowSource};
+
+pub mod pipeline;
+
+pub use pipeline::Pipeline;
