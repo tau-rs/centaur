@@ -3,3 +3,7 @@
 pub mod model;
 
 pub use model::{ClassifiedRow, Label, Row};
+
+pub mod error;
+
+pub use error::{PipelineError, RunReport};
