@@ -7,3 +7,7 @@ pub use model::{ClassifiedRow, Label, Row};
 pub mod error;
 
 pub use error::{PipelineError, RunReport};
+
+pub mod ports;
+
+pub use ports::{LlmRunner, RowSink, RowSource};
