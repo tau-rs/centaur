@@ -33,6 +33,37 @@ impl RowSource for CsvRowSource {
     }
 }
 
+/// Writes labeled rows to `<out_dir>/<label>.csv` with header `id,text`.
+pub struct CsvRowSink {
+    out_dir: PathBuf,
+}
+
+impl CsvRowSink {
+    pub fn new(out_dir: impl AsRef<Path>) -> Self {
+        Self { out_dir: out_dir.as_ref().to_path_buf() }
+    }
+}
+
+impl RowSink for CsvRowSink {
+    fn write(&self, label: Label, rows: &[ClassifiedRow]) -> Result<(), PipelineError> {
+        std::fs::create_dir_all(&self.out_dir)
+            .map_err(|e| PipelineError::Sink(format!("create {}: {e}", self.out_dir.display())))?;
+        let path = self.out_dir.join(format!("{}.csv", label.as_str()));
+        let mut writer = csv::Writer::from_path(&path)
+            .map_err(|e| PipelineError::Sink(format!("open {}: {e}", path.display())))?;
+        writer
+            .write_record(["id", "text"])
+            .map_err(|e| PipelineError::Sink(format!("header: {e}")))?;
+        for c in rows {
+            writer
+                .write_record([&c.row.id, &c.row.text])
+                .map_err(|e| PipelineError::Sink(format!("row {}: {e}", c.row.id)))?;
+        }
+        writer.flush().map_err(|e| PipelineError::Sink(format!("flush: {e}")))?;
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -64,5 +95,32 @@ mod tests {
     fn missing_file_is_a_source_error() {
         let source = CsvRowSource::new("/no/such/file.csv");
         assert!(source.rows().is_err());
+    }
+
+    #[test]
+    fn writes_labeled_rows_to_named_file() {
+        let dir = std::env::temp_dir().join(format!("centaur-sinktest-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let sink = CsvRowSink::new(&dir);
+
+        let rows = vec![
+            ClassifiedRow { row: Row { id: "1".into(), text: "a".into() }, label: Label::Urgent },
+            ClassifiedRow { row: Row { id: "3".into(), text: "c".into() }, label: Label::Urgent },
+        ];
+        sink.write(Label::Urgent, &rows).unwrap();
+
+        let written = std::fs::read_to_string(dir.join("urgent.csv")).unwrap();
+        assert_eq!(written, "id,text\n1,a\n3,c\n");
+    }
+
+    #[test]
+    fn writes_normal_file_name() {
+        let dir = std::env::temp_dir().join(format!("centaur-sinktest2-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let sink = CsvRowSink::new(&dir);
+        sink.write(Label::Normal, &[]).unwrap();
+        // empty bucket still writes a header-only file
+        let written = std::fs::read_to_string(dir.join("normal.csv")).unwrap();
+        assert_eq!(written, "id,text\n");
     }
 }
