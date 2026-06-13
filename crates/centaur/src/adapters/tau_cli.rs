@@ -40,6 +40,9 @@ fn parse_label_from_json(stdout: &str) -> Result<Label, PipelineError> {
     let msg = parsed
         .final_message
         .ok_or_else(|| PipelineError::Parse("tau json missing final_message".into()))?;
+    // Strict exact-match (after trim/lowercase): the prompt template instructs the
+    // agent to reply with only the label, so a chatty live model ("The label is
+    // urgent") will surface as a Parse error rather than silently mislabel.
     Label::parse(&msg).map_err(PipelineError::Parse)
 }
 
