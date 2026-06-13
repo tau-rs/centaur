@@ -1,0 +1,10 @@
+[project]
+name = "demo"
+
+[agents.classifier]
+display_name = "Echo Agent"
+package      = "echo-llm@^0.1"
+llm_backend  = "echo-llm"
+
+[agents.classifier.config]
+canned_text = "urgent"

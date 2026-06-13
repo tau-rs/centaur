@@ -1,0 +1,23 @@
+schema_version = 4
+generated_by_tau_version = "0.0.0"
+generated_at = "2026-04-28T00:00:00Z"
+
+[[package]]
+name = "echo-llm"
+active_version = "0.1.0"
+source = "https://example.com/echo-llm.git"
+
+[[package.versions]]
+version = "0.1.0"
+resolved_commit = "0000000000000000000000000000000000000000"
+sha256 = ""
+installed_at = "2026-04-28T00:00:00Z"
+
+[package.plugin]
+binary_path = "/Users/titouanlebocq/code/tau-worktrees/centaur-build/target/release/echo-llm"
+built_at = "2026-04-28T00:00:00Z"
+
+[package.plugin.manifest]
+provides = "llm_backend"
+kind = "rust-cargo"
+bin = "echo-llm"
