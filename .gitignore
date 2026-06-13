@@ -1,0 +1,14 @@
+# Rust
+/target
+
+# centaur run output (generated)
+/out/
+
+# tau build artifact (the compiled bundle; source files are committed)
+tau-agent/*.tau
+# but NOT the .tau/ config directory (source, committed)
+!tau-agent/.tau/
+
+# Conductor / superpowers workspace scratch
+.context/
+.superpowers/

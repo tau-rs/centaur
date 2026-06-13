@@ -1,0 +1,8 @@
+name = "echo-llm"
+version = "0.1.0"
+description = "echo plugin fixture"
+authors = ["tester <test@example.com>"]
+source = "https://example.com/echo-llm.git"
+kind = "llm-backend"
+dependencies = []
+capabilities = []
