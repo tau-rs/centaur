@@ -27,8 +27,7 @@ fn parse_label_from_json(stdout: &str) -> Result<Label, PipelineError> {
     let last = stdout
         .lines()
         .map(str::trim)
-        .filter(|l| !l.is_empty())
-        .last()
+        .rfind(|l| !l.is_empty())
         .ok_or_else(|| PipelineError::Parse("tau produced no output".into()))?;
     let parsed: RunOutcomeJson = serde_json::from_str(last)
         .map_err(|e| PipelineError::Parse(format!("tau json: {e}; line={last:?}")))?;
