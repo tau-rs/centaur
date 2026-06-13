@@ -57,14 +57,23 @@ pub struct TauCliRunner {
 impl LlmRunner for TauCliRunner {
     fn classify(&self, row: &Row) -> Result<Label, PipelineError> {
         let prompt = render_prompt(row);
+        // Resolve to absolute paths up front: we set the child's cwd to the tau
+        // project root, so a relative bundle path would otherwise be resolved
+        // against the *changed* cwd and not found.
+        let project_dir = std::fs::canonicalize(&self.project_dir).map_err(|e| {
+            PipelineError::Classify(format!("project_dir {}: {e}", self.project_dir.display()))
+        })?;
+        let bundle = std::fs::canonicalize(&self.bundle).map_err(|e| {
+            PipelineError::Classify(format!("bundle {}: {e}", self.bundle.display()))
+        })?;
         let output = Command::new(&self.tau_bin)
-            .current_dir(&self.project_dir)
+            .current_dir(&project_dir)
             .env("TAU_TESTING_ALLOW_MOCK_SANDBOX", "1")
             .arg("run")
             .arg(&self.agent_id)
             .arg(&prompt)
             .arg("--bundle")
-            .arg(&self.bundle)
+            .arg(&bundle)
             .arg("--json")
             .output()
             .map_err(|e| PipelineError::Classify(format!("spawn tau: {e}")))?;
